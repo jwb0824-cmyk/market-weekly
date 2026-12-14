@@ -1,0 +1,37 @@
+{
+  "_설명": "처음 한 번 find_ids.py 결과를 보고 채우는 칸. 비어 있는 항목은 수집에서 건너뜀",
+  "rone": {
+    "sale_statbl_id": "",
+    "jeonse_statbl_id": "",
+    "region": "서울",
+    "item_keyword": "지수"
+  },
+  "kofia": {
+    "fund_trend_operation": "getSecuritiesMarketTotalCapitalInfo",
+    "credit_operation": "getGrantingOfCreditBalanceInfo",
+    "deposit_field": "invrDpsgAmt",
+    "credit_field": "crdTrFingWhl"
+  },
+  "ecos_pick": {
+    "기준금리": [
+      "기준금리"
+    ],
+    "국고채3년": [
+      "국고채",
+      "3년"
+    ],
+    "회사채3년": [
+      "회사채",
+      "3년"
+    ],
+    "원달러": [
+      "원/달러"
+    ],
+    "코스피": [
+      "코스피"
+    ],
+    "코스닥": [
+      "코스닥"
+    ]
+  }
+}
