@@ -28,6 +28,13 @@ try:
         if len(rows) >= total: break
         page += 1
     print(f"(전체 통계표 {len(rows)}개 조회)")
+    from collections import Counter
+    print("주기 코드 분포:", Counter(r.get("DTACYCLE_CD") for r in rows))
+    print("필드 예시:", json.dumps(rows[0], ensure_ascii=False)[:400])
+    for r in rows:
+        n = r.get("STATBL_NM", "")
+        if "(주)" in n or "주간" in n or r.get("DTACYCLE_CD") == "WK":
+            print("주간?", r.get("STATBL_ID"), n, r.get("DTACYCLE_CD"))
     hits = [r for r in rows if "아파트" in r.get("STATBL_NM", "") and "가격" in r.get("STATBL_NM", "")
             and ("(주)" in r.get("STATBL_NM", "") or "주간" in r.get("STATBL_NM", "")
                  or "WK" in json.dumps(r, ensure_ascii=False))]
