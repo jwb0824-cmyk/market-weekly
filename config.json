@@ -1,8 +1,8 @@
 {
   "_설명": "처음 한 번 find_ids.py 결과를 보고 채우는 칸. 비어 있는 항목은 수집에서 건너뜀",
   "rone": {
-    "sale_statbl_id": "",
-    "jeonse_statbl_id": "",
+    "sale_statbl_id": "T244183132827305",
+    "jeonse_statbl_id": "T247713133046872",
     "region": "서울",
     "item_keyword": "지수"
   },
