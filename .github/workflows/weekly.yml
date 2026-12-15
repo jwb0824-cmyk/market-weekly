@@ -1,0 +1,43 @@
+name: 주간 시장 흐름
+
+on:
+  schedule:
+    - cron: "30 9 * * 5"   # 매주 금요일 18:30 KST
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "비우면 정상 수집, find_ids 입력 시 ID 찾기"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    env:
+      ECOS_KEY: ${{ secrets.ECOS_KEY }}
+      RONE_KEY: ${{ secrets.RONE_KEY }}
+      DATAGO_KEY: ${{ secrets.DATAGO_KEY }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: ID 찾기
+        if: ${{ github.event.inputs.mode == 'find_ids' }}
+        run: python find_ids.py
+      - name: 수집·발송
+        if: ${{ github.event.inputs.mode != 'find_ids' }}
+        run: python collect.py
+      - name: 기록 저장
+        if: ${{ github.event.inputs.mode != 'find_ids' }}
+        run: |
+          git config user.name "market-weekly-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet || git commit -m "주간 수집 $(date +%F)"
+          git push
