@@ -16,8 +16,14 @@ def get_json(url, params=None):
     if params:
         url += ("&" if "?" in url else "?") + urllib.parse.urlencode(params)
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(req, timeout=40) as r:
-        return json.loads(r.read().decode("utf-8"))
+    import time
+    for i in range(3):  # 서버가 연결을 끊는 경우가 있어 3번까지 재시도
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return json.loads(r.read().decode("utf-8"))
+        except Exception:
+            if i == 2: raise
+            time.sleep(3 * (i + 1))
 
 
 # ---------- 한국은행 ECOS: 100대 지표(최신값) ----------
@@ -27,6 +33,8 @@ def ecos():
         NOTES.append("ECOS 키 없음"); return {}, {}
     try:
         j = get_json(f"https://ecos.bok.or.kr/api/KeyStatisticList/{key}/json/kr/1/200")
+        if "KeyStatisticList" not in j:
+            raise RuntimeError(j.get("RESULT", {}).get("MESSAGE", str(j)[:150]))
         rows = j["KeyStatisticList"]["row"]
     except Exception as e:
         NOTES.append(f"ECOS 실패: {e}"); return {}, {}
@@ -47,7 +55,7 @@ def rone_series(statbl_id):
     while True:
         j = get_json("https://www.reb.or.kr/r-one/openapi/SttsApiTblData.do",
                      {"KEY": key, "Type": "json", "STATBL_ID": statbl_id, "DTACYCLE_CD": "WK",
-                      "START_WRTTIME": str(TODAY.year - 1), "pIndex": page, "pSize": 1000})
+                      "START_WRTTIME": f"{TODAY.year - 1}01", "pIndex": page, "pSize": 300})
         if "RESULT" in j:
             raise RuntimeError(j["RESULT"].get("MESSAGE"))
         body = j["SttsApiTblData"]
