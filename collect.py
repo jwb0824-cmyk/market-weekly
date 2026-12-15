@@ -149,8 +149,9 @@ def kofia():
 def last_record():
     p = DATA / "history.jsonl"
     if not p.exists(): return None
-    lines = [l for l in p.read_text(encoding="utf-8").splitlines() if l.strip()]
-    return json.loads(lines[-1]) if lines else None
+    recs = [json.loads(l) for l in p.read_text(encoding="utf-8").splitlines() if l.strip()]
+    recs = [r for r in recs if r.get("date") != str(TODAY)]  # 같은 날 재실행분은 비교 대상에서 제외
+    return recs[-1] if recs else None
 
 
 def fnum(x):
@@ -182,8 +183,10 @@ def build():
     latest = "\n".join(lines)
 
     rec = {"date": str(TODAY), "ecos_pick": picks, "rone": re_, "kofia": kf, "notes": NOTES}
-    with open(DATA / "history.jsonl", "a", encoding="utf-8") as f:
-        f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    hp = DATA / "history.jsonl"
+    old = [l for l in hp.read_text(encoding="utf-8").splitlines() if l.strip()] if hp.exists() else []
+    old = [l for l in old if json.loads(l).get("date") != str(TODAY)]  # 같은 날 기록은 덮어쓰기
+    hp.write_text("\n".join(old + [json.dumps(rec, ensure_ascii=False)]) + "\n", encoding="utf-8")
     (DATA / "ecos_all_latest.json").write_text(json.dumps(allv, ensure_ascii=False, indent=1), encoding="utf-8")
     (DATA / "latest.md").write_text(latest, encoding="utf-8")
 
