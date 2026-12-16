@@ -12,17 +12,17 @@ CFG = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
 NOTES = []  # 수집 실패 기록 — 메시지에 그대로 노출해 빈칸이 조용히 넘어가지 않게
 
 
-def get_json(url, params=None):
+def get_json(url, params=None, timeout=60, tries=3):
     if params:
         url += ("&" if "?" in url else "?") + urllib.parse.urlencode(params)
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
     import time
-    for i in range(3):  # 서버가 연결을 끊는 경우가 있어 3번까지 재시도
+    for i in range(tries):  # 서버가 연결을 끊는 경우가 있어 재시도
         try:
-            with urllib.request.urlopen(req, timeout=60) as r:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
                 return json.loads(r.read().decode("utf-8"))
         except Exception:
-            if i == 2: raise
+            if i == tries - 1: raise
             time.sleep(3 * (i + 1))
 
 
@@ -55,7 +55,7 @@ def rone_series(statbl_id):
     while True:
         j = get_json("https://www.reb.or.kr/r-one/openapi/SttsApiTblData.do",
                      {"KEY": key, "Type": "json", "STATBL_ID": statbl_id, "DTACYCLE_CD": "WK",
-                      "START_WRTTIME": f"{TODAY.year - 1}01", "pIndex": page, "pSize": 300})
+                      "START_WRTTIME": f"{TODAY.year - 1}01", "pIndex": page, "pSize": 300}, timeout=20, tries=1)
         if "RESULT" in j:
             raise RuntimeError(j["RESULT"].get("MESSAGE"))
         body = j["SttsApiTblData"]

@@ -16,6 +16,7 @@ permissions:
 jobs:
   run:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     env:
       ECOS_KEY: ${{ secrets.ECOS_KEY }}
       RONE_KEY: ${{ secrets.RONE_KEY }}
