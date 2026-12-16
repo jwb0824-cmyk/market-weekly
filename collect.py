@@ -64,7 +64,10 @@ def rone_series(statbl_id):
         if len(rows) >= total: break
         page += 1
     reg, kw = CFG["rone"]["region"], CFG["rone"]["item_keyword"]
-    sel = [r for r in rows if r.get("CLS_NM", "").strip() == reg and kw in r.get("ITM_NM", kw)]
+    sel = [r for r in rows if (r.get("CLS_NM") or "").strip() == reg and kw in (r.get("ITM_NM") or kw)]
+    if not sel:
+        regs = sorted({(r.get("CLS_NM") or r.get("CLS_FULLNM") or "?") for r in rows})[:15]
+        NOTES.append(f"R-ONE '{reg}' 행 없음 — 행 {len(rows)}개, 지역 예시 {regs}, 필드 {json.dumps(rows[0], ensure_ascii=False)[:250] if rows else '없음'}")
     sel.sort(key=lambda r: str(r.get("WRTTIME_IDTFR_ID")))
     return [(str(r.get("WRTTIME_IDTFR_ID")), float(r["DTA_VAL"])) for r in sel if r.get("DTA_VAL") not in (None, "")]
 
@@ -175,7 +178,9 @@ def build():
             a, b = fnum(p["v"]), fnum(prev["ecos_pick"][k]["v"])
             if a is not None and b is not None and b:
                 diff = f" (전주 대비 {a - b:+.2f})" if "금리" in k or "국고" in k or "회사채" in k else f" (전주 대비 {(a / b - 1) * 100:+.2f}%)"
-        lines.append(f"{k} {p['v']}{p.get('unit') or ''}{diff}")
+        u = p.get('unit') or ''
+        if '=' in u: u = ''  # '1980.01.04=100' 같은 기준시점 표기는 단위가 아니라서 생략
+        lines.append(f"{k} {p['v']}{u}{diff}")
     lines.append("■ 돈의 흐름(금투협)")
     for k, v in kf.items():
         lines.append(f"{k} {v['jo']:.1f}조 (1주 {v['wk_chg_jo']:+.1f}조, 약 1달 {v['m1_chg_jo']:+.1f}조, {v['date']} 기준)")
